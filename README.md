@@ -2,7 +2,7 @@
 
 **A portfolio concentration alert says what crossed the line. It doesn't say why.** This case study shows how a surveillance analyst can separate passive market drift, trading-driven crossings, policy changes, repeat alerts and data problems before routing a case.
 
-The browser evidence book is a static, dependency-free application. Open `index.html` locally to try it. Start with **Trading-driven breach** or **Market drift**, then select an issuer to see the attribution bridge. The case CSV exports the evidence shown in the explorer; a blocked case exports the reason but withholds exposure and valuation fields.
+The browser evidence book is a static, dependency-free application. Open `index.html` locally to try it. Start with **Trading-driven breach** or **Market drift**, then select an issuer to see the attribution bridge. The case CSV exports the evidence shown in the explorer. The **Try a different cap** control tests the chosen issuer against an illustrative threshold without changing the recorded policy or case outcome; the CSV keeps this in separate columns on the selected issuer row. Reset restores that issuer’s recorded cap. A blocked case exports the reason but withholds exposure, valuation and scenario fields.
 
 > Independent portfolio project. All records, issuer families, thresholds and outcomes are synthetic. The rules are illustrative and are not a test of regulatory compliance.
 

@@ -4,8 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A synthetic portfolio surveillance study about issuer concentration and explainable breaches.">
 <title>Mandate Drift | Exposure Evidence Book</title>
-<link rel="stylesheet" href="ink.css?v=identity">
-<script defer src="evidence-data.js"></script><script defer src="book.js"></script>
+<link rel="stylesheet" href="ink.css?v=scenario1">
+<script defer src="evidence-data.js"></script><script defer src="book.js?v=scenario1"></script>
 </head>
 <body>
 <a class="skip" href="#control">Skip to controls</a>
@@ -62,6 +62,16 @@
             <p class="folio">A / MOVEMENT BRIDGE</p>
             <h4 id="bridge-title">Selected issuer</h4>
             <div id="bridge"></div>
+            <fieldset class="scenario">
+              <legend>Try a different cap</legend>
+              <p class="mini-caption" id="scenario-help">Compare the selected issuer's closing exposure to an illustrative limit. This does not change the recorded rule or outcome.</p>
+              <div class="scenario-input">
+                <label for="scenario-cap">Illustrative cap (%)</label>
+                <button type="button" id="scenario-reset">Reset to recorded cap</button>
+              </div>
+              <input type="range" id="scenario-cap" min="5" max="35" step="0.1" aria-describedby="scenario-help">
+              <output for="scenario-cap" id="scenario-result" aria-live="polite"></output>
+            </fieldset>
           </section>
           <section class="look" aria-label="Issuer exposure ranking and pooled holdings">
             <p class="folio">B / LOOK-THROUGH</p>

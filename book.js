@@ -19,6 +19,7 @@ const bps = value => (value > 0 ? "+" : "") + (value * 100).toFixed(1) + " bp";
 let t = Math.max(0, D.days.findIndex(day => day.counts.market > 0 && day.counts.activity > 0));
 let chosen = null;
 let g = 0;
+let scenarioLimit = null;
 const opt = (value, label) => new Option(label, value);
 D.days.forEach((d, i) => $("datePick").add(opt(i, date(d.date))));
 $("outcome").add(opt("all", "All outcomes"));
@@ -34,6 +35,7 @@ for (const status of ["market", "activity", "policy", "blocked"]) {
 }
 
 function renderDay() {
+  scenarioLimit = null;
   $("datePick").value = t;
   $("prev").disabled = t === 0;
   $("next").disabled = t === D.days.length - 1;
@@ -118,6 +120,7 @@ function renderCase() {
     li.append(span, val, desc); list.append(li);
   }
   $("bridge").replaceChildren(list);
+  renderScenario();
   const ordered = c.trace.map((row, idx) => [row, idx]).sort(([a], [b]) => b[2] - a[2]);
   const ceiling = Math.max(...c.trace.map(row => row[2]), 15);
   $("ranks").replaceChildren();
@@ -136,18 +139,52 @@ function renderCase() {
   }
 }
 
+function scenarioDifference(closing, testCap) {
+  const difference = testCap - closing;
+  return Math.abs(difference) < 0.0000005 ? 0 : difference;
+}
+
+function renderScenario() {
+  if (!chosen?.trace) return;
+  const [, , closing, , cap] = chosen.trace[g];
+  const testCap = scenarioLimit ?? cap;
+  const difference = scenarioDifference(closing, testCap);
+  $("scenario-cap").value = testCap;
+  $("scenario-cap").setAttribute("aria-valuetext", pct(testCap));
+  $("scenario-reset").disabled = scenarioLimit === null;
+  const status = difference >= 0 ? "within illustrative cap" : "over illustrative cap";
+  $("scenario-result").textContent = D.groups[g] + " · " + pct(testCap) + " cap · "
+    + status + " (" + (difference >= 0 ? "headroom " : "excess ")
+    + (Math.abs(difference) * 100).toFixed(2) + " bp)";
+  $("scenario-result").dataset.over = String(difference < 0);
+}
+
+$("scenario-cap").addEventListener("input", e => {
+  scenarioLimit = Number(e.target.value);
+  renderScenario();
+});
+$("scenario-reset").addEventListener("click", () => {
+  scenarioLimit = null;
+  renderScenario();
+  $("scenario-cap").focus();
+});
 $("datePick").addEventListener("change", event => { t = Number(event.target.value); renderDay(); });
 $("prev").addEventListener("click", () => { t = Math.max(0, t - 1); renderDay(); });
 $("next").addEventListener("click", () => { t = Math.min(D.days.length - 1, t + 1); renderDay(); });
 $("outcome").addEventListener("change", renderDay);
-$("casePick").addEventListener("change", e => { chosen = D.days[t].cases.find(x => x.id === e.target.value); g = chosen.g; renderCase(); });
+$("casePick").addEventListener("change", e => { chosen = D.days[t].cases.find(x => x.id === e.target.value); g = chosen.g; scenarioLimit = null; renderCase(); });
 $("export").addEventListener("click", () => {
   if (!chosen) return;
   const c = chosen;
-  let lines = [["synthetic", "session", "case", "status", "rule", "issuer_family", "prior_pct", "market_only_pct", "closing_pct", "pooled_pct", "current_cap_pct", "prior_cap_pct", "blocked_source"]];
+  let lines = [["synthetic", "session", "case", "status", "rule", "issuer_family", "prior_pct", "market_only_pct", "closing_pct", "pooled_pct", "current_cap_pct", "prior_cap_pct", "blocked_source", "illustrative_cap_pct", "illustrative_headroom_bp"]];
   const base = ["true", D.days[t].date, c.id, c.status, c.rule];
-  if (c.status === "blocked") lines.push([...base, "", "", "", "", "", "", "", "pooled " + c.stale]);
-  else c.trace.forEach((row, idx) => lines.push([...base, D.groups[idx], ...row, ""]));
+  if (c.status === "blocked") lines.push([...base, "", "", "", "", "", "", "", "pooled " + c.stale, "", ""]);
+  else c.trace.forEach((row, idx) => {
+    const active = idx === g;
+    const cap = scenarioLimit ?? row[4];
+    lines.push([...base, D.groups[idx], ...row, "", active ? cap.toFixed(3) : "",
+                active ? (scenarioDifference(row[2], cap) * 100).toFixed(2) : ""]);
+  });
   const url = URL.createObjectURL(new Blob([lines.map(x => x.join(",")).join("\n") + "\n"], {type: "text/csv"}));
   const link = document.createElement("a");
   link.href = url; link.download = "mandate-" + c.id + "-" + D.days[t].date + ".csv";
