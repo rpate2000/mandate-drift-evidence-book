@@ -6,6 +6,26 @@
 <title>Mandate Drift | Exposure Evidence Book</title>
 <link rel="stylesheet" href="ink.css?v=scenario1">
 <script defer src="evidence-data.js"></script><script defer src="book.js?v=scenario1"></script>
+<style>
+#live-change-brief{box-sizing:border-box;min-width:0;max-width:100%;margin:1rem 0 1.25rem;padding:clamp(.7rem,2vw,1.1rem);border:1px solid currentColor;border-radius:.45rem;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font:inherit}
+#live-change-brief .qf-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#live-change-brief h2{font:750 clamp(1.02rem,2.4vw,1.3rem)/1.25 system-ui,sans-serif;letter-spacing:-.025em;text-transform:none;color:inherit;margin:0}
+#live-change-brief p{margin:.45rem 0;font:500 .87rem/1.5 system-ui,sans-serif;color:inherit;max-width:none;overflow-wrap:anywhere}
+#live-change-brief .qf-mode{border:1px solid currentColor;border-radius:1rem;padding:.12rem .46rem;font:700 .73rem/1.25 system-ui,sans-serif}
+#live-change-brief .qf-scope{opacity:.85}
+#live-change-brief .qf-scope:empty{display:none}
+#live-change-brief .qf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.4rem;margin:.55rem 0 0;color:inherit}
+#live-change-brief .qf-card{padding:.38rem .55rem;border-inline-start:2px solid color-mix(in srgb,currentColor 45%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);min-width:0;overflow-wrap:anywhere}
+#live-change-brief .qf-card.qf-changed{border-inline-start-color:currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}
+#live-change-brief dt{font:700 .74rem/1.5 system-ui,sans-serif;color:inherit}
+#live-change-brief dd{margin:0;font:700 .88rem/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#live-change-brief .qf-card small{display:block;font:500 .75rem/1.4 system-ui,sans-serif;opacity:.9}
+#live-change-brief .qf-log{display:block;margin:.5rem 0 0;font:500 .81rem/1.45 system-ui,sans-serif}
+#live-change-brief .qf-log[hidden]{display:none}
+#live-change-brief .qf-log summary{cursor:pointer;display:list-item;padding:0;margin:0;background:transparent;color:inherit;font-weight:700}
+#live-change-brief .qf-log ol{margin:.24rem 0 0;padding-inline-start:1.2rem}
+
+</style>
 </head>
 <body>
 <a class="skip" href="#control">Skip to controls</a>
@@ -97,4 +117,69 @@
   </section>
 </main>
 <footer class="page"><span>MANDATE DRIFT EVIDENCE BOOK</span><span>Portfolio case study • All data is synthetic</span></footer>
+<script>
+(() => {
+ "use strict";
+ const cfg={"anchor": "#interactive", "controls": [["Trading session", "#datePick", "Scope"], ["Outcome", "#outcome", "Scope"], ["Case", "#casePick", "Scope"], ["Illustrative cap", "#scenario-cap", "What-if"]], "metrics": [["Observed case", "#case-name"], ["Evidence", "#case-reason"], ["What-if outcome", "#scenario-result"]]};
+ const create=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
+ const trim=(val,n=114)=>{let v=String(val??"").replace(/\s+/g," ").trim();return v.length>n?v.slice(0,n-1)+"…":v;};
+ function setup(){
+  const anchor=document.querySelector(cfg.anchor), root=document.querySelector("main")||document.body;
+  if(!root||document.getElementById("live-change-brief"))return;
+  const box=create("aside","qf-box");box.id="live-change-brief";box.setAttribute("aria-labelledby","live-change-label");
+  const bar=create("div","qf-bar"),title=create("h2","","What changed?"),mode=create("span","qf-mode","Current view");title.id="live-change-label";bar.append(title,mode);
+  const status=create("p","qf-status","Change a dashboard setting to compare with this view.");
+  status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.setAttribute("aria-atomic","true");
+  const scope=create("p","qf-scope"),cards=create("dl","qf-cards");
+  const log=create("details","qf-log"), logTitle=create("summary","","Recent changes"),list=create("ol");log.append(logTitle,list);log.hidden=true;
+  box.append(bar,status,scope,cards,log);anchor?anchor.before(box):root.prepend(box);
+  function field(sel,hint){
+   const e=document.querySelector(sel);if(!e)return "";
+   if(e.matches("select"))return trim(e.selectedOptions[0]?.textContent??e.value);
+   if(e.matches('input[type="checkbox"]'))return e.checked?"On":"Off";
+   if(e.matches('input[type="radio"]'))return trim(e.value);
+   if(e.matches("input")){
+    if(e.type==="text"||e.type==="search"||e.type==="textarea")return e.value?"Text filter active":"No text filter";
+    return trim(e.getAttribute("aria-valuetext")||e.value);
+   }
+   return trim(e.getAttribute("aria-valuetext")||e.textContent,hint||114);
+  }
+  const read=()=>({controls:cfg.controls.map(([label,sel,type])=>({label,val:field(sel),type})),metrics:cfg.metrics.map(([label,sel])=>({label,val:field(sel)}))});
+  const scopeOf=v=>v.controls.filter(c=>c.type==="Scope"&&c.val).slice(0,4).map(c=>c.label+": "+c.val).join(" · ");
+  const order=(diff,all)=>[...diff,...all.filter(x=>!diff.some(y=>y.label===x.label))].filter(x=>x.val).slice(0,3);
+  function cardsFor(ms,old,seenChange) {
+   cards.replaceChildren();ms.forEach(x=>{
+    const cell=create("div","qf-card"), label=create("dt","",x.label), value=create("dd","",x.val);
+    const prev=old?.find(z=>z.label===x.label)?.val;
+    cell.append(label,value);
+    if(seenChange&&prev&&prev!==x.val){cell.classList.add("qf-changed");cell.append(create("small","","Previously: "+prev));}
+    cards.append(cell);
+   });
+  }
+  let prior=read(),timer, versions=[];
+  scope.textContent=scopeOf(prior);cardsFor(prior.metrics,null,false);
+  const currentChange=(a,b)=>a.filter((v,i)=>v.val!==b[i]?.val&&v.val!=="");
+  function update(){
+   const now=read(), switches=currentChange(now.controls,prior.controls), metrics=currentChange(now.metrics,prior.metrics);
+   if(!switches.length&&!metrics.length)return;
+   const kind=switches.some(c=>c.type==="What-if")?"What-if":switches.some(c=>c.type==="Scope")?"Scope":switches.some(c=>c.type==="Evidence")?"Evidence":"View";
+   const controlText=switches.slice(0,3).map(c=>c.label+" → "+c.val).join(" · ");
+   let heading=(controlText||"Dashboard results updated")+".";
+   if(metrics.length===0)heading+=" The figures tracked here are unchanged.";
+   else heading+=" "+metrics.length+" tracked result"+(metrics.length===1?" changed.":"s changed.");
+   mode.textContent=kind==="What-if"?"Scenario updated":kind+" updated";
+   status.textContent=heading;scope.textContent=scopeOf(now);
+   cardsFor(order(metrics,now.metrics),prior.metrics,true);
+   versions.unshift(trim(heading,185));versions=versions.slice(0,4);
+   list.replaceChildren(...versions.map(x=>create("li","",x)));log.hidden=false;
+   prior=now;
+  }
+  function queue(){clearTimeout(timer);timer=setTimeout(update,90);}
+  ["input","change","click","reset"].forEach(kind=>root.addEventListener(kind,e=>{if(!box.contains(e.target))queue();},true));
+  new MutationObserver(m=>{if(m.some(x=>!box.contains(x.target)))queue();}).observe(root,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["aria-pressed","aria-selected"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(setup,0),{once:true});else setup();
+})();
+
+</script>
 </body></html>
