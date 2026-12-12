@@ -6,6 +6,15 @@ The browser evidence book is a static, dependency-free application. Open `index.
 
 > Independent portfolio project. All records, issuer families, thresholds and outcomes are synthetic. The rules are illustrative and are not a test of regulatory compliance.
 
+
+## Technical skills demonstrated
+
+| Skill | Working evidence |
+| --- | --- |
+| Portfolio controls and data modeling | [Point-in-time mandates, look-through and attribution](model.py) |
+| SQL validation and reconciliation | [Independent exposure logic](exposure-check.sql), [parity tests](test_model.py) |
+| BI dashboard design and accessibility | [Editorial explorer](index.html), [hierarchy and export](book.js) |
+
 ## What the model found
 
 The experiment profiles **276,480 position snapshots** across **96 portfolios**, **40 instruments** and **72 synthetic trading sessions**. It models **6,912 account-day reviews**. Counts are account-days, not unique accounts or issuer alerts.

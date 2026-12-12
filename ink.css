@@ -7,3 +7,11 @@
 @media(max-width:420px){.hero{grid-template-columns:1fr;padding:28px 0}.hero-art{display:none}.strap{grid-template-columns:1fr 1fr;padding:0}.strap div{padding:8px!important;border-bottom:1px solid var(--line)}.strap div:nth-child(2n){border-right:0}.strap div:nth-child(n+3){border-bottom:0}.mast span:last-child:not(.publisher span){max-width:95px;text-align:right}.case-head{flex-direction:column}.export{align-self:start}.notes{grid-template-columns:1fr}.rank{padding:3px 1px}}
 .examples{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 13px;color:var(--muted);font-size:.77rem}.examples[hidden]{display:none}.examples button{min-height:27px;padding:2px 6px;font-size:.75rem;border-color:var(--line);color:var(--blue)}
 [hidden]{display:none!important}
+
+/* Exposure book: full cobalt cover with peach notation and a wide book index. */
+.hero{padding:clamp(1rem,3vw,2.75rem);margin-top:1rem;background:#233e8b;color:#fff;border-radius:2px;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,240px);align-items:center;gap:clamp(.75rem,4vw,3.5rem)}
+.hero h1{margin:.2em 0;font:800 clamp(1.9rem,5vw,4.4rem)/.92 system-ui,sans-serif;letter-spacing:-.075em;color:#fff}
+.hero .folio,.hero .jump,.hero .folio span{color:#ffccb7}.hero .intro{color:#fff2eb;font-size:1rem;margin:.65rem 0}
+.hero .hero-art{width:100%;max-height:195px;background:#f5c8b9;border-color:#f8d9ce;border-radius:2px}
+.strap{background:#ffd4c2;padding:.7rem;margin-top:.35rem}.strap b{font-family:system-ui,sans-serif;font-weight:800}.mast{border-bottom:3px solid #233e8b}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr) 72px;gap:.55rem;padding:.75rem}.hero h1{font-size:clamp(1.4rem,6.6vw,2rem)}.hero .hero-art{display:block}.hero .intro{font-size:.875rem}}
