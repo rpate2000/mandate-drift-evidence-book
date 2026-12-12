@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A synthetic portfolio surveillance study about issuer concentration and explainable breaches.">
+<title>Mandate Drift | Exposure Evidence Book</title>
+<link rel="stylesheet" href="ink.css">
+<script defer src="evidence-data.js"></script><script defer src="book.js"></script>
+</head>
+<body>
+<a class="skip" href="#control">Skip to controls</a>
+<header class="page mast">
+  <a class="publisher" href="#top" aria-label="Evidence Book start"><span>ME</span> &nbsp; MANDATE EVIDENCE</a>
+  <span>INDEPENDENT CONTROL STUDY &nbsp; / &nbsp; 01</span>
+</header>
+<main id="top" class="page">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="folio">Portfolio surveillance <span>•</span> Synthetic case study</p>
+      <h1 id="title">When a portfolio<br><em>crosses the line.</em></h1>
+      <p class="intro">A concentration alert tells you <em>what</em> crossed a limit, not <em>why</em>. Open the evidence book to separate price movements, trading activity, rule changes and missing data.</p>
+      <a class="jump" href="#control">Open the evidence book <span aria-hidden="true">↘</span></a>
+    </div>
+    <svg class="hero-art" viewBox="0 0 320 295" role="img" aria-label="Portfolio exposure rising past an issuer limit, shown as an abstract illustration">
+      <defs><pattern id="squares" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 0H28M0 0V28" fill="none" stroke="#c9dcff" stroke-width=".7"/></pattern></defs>
+      <rect x="16" y="16" width="288" height="263" fill="url(#squares)" stroke="#a8c3fa"/>
+      <path d="M16 195L71 180 117 190 157 161 186 160 219 116 258 109 304 79V279H16Z" fill="#224db6"/>
+      <path d="M16 148H304" fill="none" stroke="#9a244a" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M16 195L71 180 117 190 157 161 186 160 219 116 258 109 304 79" stroke="#143578" stroke-width="1.5" fill="none"/>
+      <circle cx="195" cy="148" r="8" fill="#f2a4bd" stroke="#9a244a" stroke-width="2"/>
+      <text x="25" y="138" fill="#842248" font-size="11" font-family="monospace" letter-spacing="2">CONCENTRATION CAP</text>
+      <text x="29" y="260" fill="#fff" font-size="11" font-family="monospace" letter-spacing="2">ILLUSTRATION / NOT DATA</text>
+    </svg>
+  </section>
+  <div class="strap" aria-label="Study totals">
+    <div><b>276,480</b><small>Position snapshots</small></div>
+    <div><b>96</b><small>Synthetic portfolios</small></div>
+    <div><b>72</b><small>Trading sessions</small></div>
+    <div><b>12</b><small>Issuer families</small></div>
+  </div>
+
+  <section id="control" aria-labelledby="booktitle">
+    <div class="chapter"><span>01 / DAILY REVIEW</span><span>EXPOSURE CONTROL DESK</span></div>
+    <h2 id="booktitle">Select an observation</h2>
+    <p class="deck">Pick a session and a published example. Each session shows up to three cases per outcome, but the counts cover all 96 portfolios.</p>
+    <div id="no-js">Data is bundled with this project. If the controls don't load, enable JavaScript and reload.</div>
+    <div class="controls" id="interactive" hidden>
+      <div class="field"><label for="datePick">Trading session</label><div class="date-controls"><button id="prev" aria-label="Previous session" type="button">←</button><select id="datePick"></select><button id="next" aria-label="Next session" type="button">→</button></div></div>
+      <div class="field"><label for="outcome">Outcome filter</label><select id="outcome"></select></div>
+      <div class="field"><label for="casePick">Evidence case</label><select id="casePick"></select></div>
+    </div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="examples" id="examples" hidden><span>Jump to an example:</span> </div>
+    <article id="case" class="case" aria-live="polite" hidden>
+      <div class="case-head">
+        <div><p class="folio" id="case-eyebrow"></p><h3 id="case-name"></h3><p id="case-reason"></p></div>
+        <button id="export" class="export" type="button">Download case CSV <span aria-hidden="true">↓</span></button>
+      </div>
+      <div id="case-details">
+        <div class="analysis">
+          <section class="attribution" aria-label="Attribution of selected issuer">
+            <p class="folio">A / MOVEMENT BRIDGE</p>
+            <h4 id="bridge-title">Selected issuer</h4>
+            <div id="bridge"></div>
+          </section>
+          <section class="look" aria-label="Issuer exposure ranking and pooled holdings">
+            <p class="folio">B / LOOK-THROUGH</p>
+            <h4>Issuer exposure hierarchy</h4>
+            <p class="mini-caption">Share of NAV. Rose shows exposure held via pooled vehicles. Select an issuer to inspect its movement.</p>
+            <div id="ranks"></div>
+          </section>
+        </div>
+      </div>
+      <div id="blocked" hidden></div>
+      <dl class="case-footer" id="trace"></dl>
+    </article>
+  </section>
+  <section aria-labelledby="decision">
+    <div class="chapter"><span>02 / DECISION NOTES</span><span>SYNTHETIC / NO CLIENT DATA</span></div>
+    <h2 id="decision">A different next step for each cause.</h2>
+    <div class="notes">
+      <div><span>01</span><h3>Verify before acting</h3><p>When a pooled holdings file is stale, stop the exposure review and request a fresh file. Missing evidence is not a control pass.</p></div>
+      <div><span>02</span><h3>Explain the counterfactual</h3><p>Reprice opening quantities first. If that alone crosses the cap, explain market drift. Otherwise investigate the portfolio activity that caused the crossing.</p></div>
+      <div><span>03</span><h3>Keep the rule history</h3><p>Apply the latest effective rule available at the review cutoff. Save the rule, observation date and source freshness with each decision.</p></div>
+    </div>
+    <details><summary>Read the model assumptions</summary><p>Single synthetic currency, no FX or external cash flows. Trades occur at close with offsetting cash, so the market-only bridge compares like-for-like NAV. Pooled holdings are fixed synthetic weights; stale holdings block the entire book rather than produce a false pass. This tool implements an illustrative policy, not a regulatory test.</p></details>
+  </section>
+</main>
+<footer class="page"><span>MANDATE DRIFT EVIDENCE BOOK</span><span>Portfolio case study • All data is synthetic</span></footer>
+</body></html>
